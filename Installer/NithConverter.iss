@@ -16,12 +16,13 @@
 ; ImageMagick e FFmpeg são baixados NO COMPUTADOR DO USUÁRIO durante a instalação.
 ; Ghostscript é app-local via Ghostscript.NativeAssets/NuGet para evitar o instalador NSIS silencioso,
 ; que pode bloquear em versões recentes. O GitHub Actions apenas restaura esse pacote como parte do build.
-#define ImageMagickUrl "https://download.imagemagick.org/archive/binaries/ImageMagick-7.1.2-31-portable-Q16-HDRI-x64.7z"
-#define ImageMagickHash "a6a83a77a5284a2cae5ca4a81d95e5fad21ecd56cdb647ee99f970e233504fff"
-#define FFmpegUrl "https://github.com/BtbN/FFmpeg-Builds/releases/download/autobuild-2026-09-22-13-18/ffmpeg-n9.0.2-3-ga5923073bf-win64-lgpl-shared-9.0.zip"
+#define ImageMagickUrl "https://github.com/Kouran0711/converter/releases/download/deps-1/ImageMagick-7.1.2-36-portable-Q16-HDRI-x64.7z"
+#define ImageMagickHash "e7c705840e2d989eb9fdbd5c2ac87c5b7a9f95b97daee1a1e6e66aa152548ae5"
+#define FFmpegUrl "https://github.com/Kouran0711/converter/releases/download/deps-1/ffmpeg-n9.0-latest-win64-lgpl-shared-9.0.zip"
+#define FFmpegHash "37a4506c3efdcfe778e2c14cd1c78e6e5222d3d32dfbb5a0bc512daf3b978bfd"
 #define VCRedistUrl "https://aka.ms/vc14/vc_redist.x64.exe"
-#define LibreOfficeUrl "https://download.documentfoundation.org/libreoffice/stable/26.8.0/win/x86_64/LibreOffice_26.8.0_Win_x86-64.msi"
-#define LibreOfficeHash "4aa6c6e1895f4055104effcb556bd3362d20c6ad707c149543304f395ef9db95"
+#define LibreOfficeUrl "https://github.com/Kouran0711/converter/releases/download/deps-1/LibreOffice_26.8.3_Win_x86-64.msi"
+#define LibreOfficeHash "0e6918c273eabbdbbd800ee0dacbbf130a14c13c2e4cec861b06dd59e015bf94"
 
 [Setup]
 AppId={{5A22F590-A9F0-4B54-A732-F1E83C00A277}
@@ -64,17 +65,17 @@ Name: "desktopicon"; Description: "Criar um atalho na área de trabalho"; GroupD
 
 [Files]
 ; ImageMagick: pacote portátil privado do app. Download e extração são feitos pelo Setup.
-Source: "{#ImageMagickUrl}"; DestDir: "{app}\bin\ImageMagick"; DestName: "ImageMagick-7.1.2-31-portable-Q16-HDRI-x64.7z"; ExternalSize: 12_000_000; Hash: "{#ImageMagickHash}"; Flags: external download extractarchive ignoreversion; Check: NeedImageMagick
+Source: "{#ImageMagickUrl}"; DestDir: "{app}\bin\ImageMagick"; DestName: "ImageMagick-7.1.2-36-portable-Q16-HDRI-x64.7z"; ExternalSize: 12_205_968; Hash: "{#ImageMagickHash}"; Flags: external download extractarchive ignoreversion; Check: NeedImageMagick
 
 ; FFmpeg/FFprobe: build LGPL compartilhado, menor que o pacote estático. O ZIP possui pasta raiz própria;
 ; o aplicativo faz descoberta recursiva dentro de bin.
-Source: "{#FFmpegUrl}"; DestDir: "{app}\bin\FFmpeg"; DestName: "ffmpeg-n9.0.2-3-ga5923073bf-win64-lgpl-shared-9.0.zip"; ExternalSize: 77_000_000; Flags: external download extractarchive ignoreversion; Check: NeedFFmpeg
+Source: "{#FFmpegUrl}"; DestDir: "{app}\bin\FFmpeg"; DestName: "ffmpeg-n9.0-latest-win64-lgpl-shared-9.0.zip"; ExternalSize: 77_778_431; Hash: "{#FFmpegHash}"; Flags: external download extractarchive ignoreversion; Check: NeedFFmpeg
 
 ; Pré-requisito de sistema baixado para a pasta temporária e executado em modo oculto.
 Source: "{#VCRedistUrl}"; DestDir: "{tmp}"; DestName: "VC_redist.x64.exe"; ExternalSize: 32_000_000; Flags: external download ignoreversion; Check: NeedVCRuntime
 
 ; LibreOffice: instalado silenciosamente apenas quando ausente. Dá suporte a DOC/DOCX/XLS/XLSX/PPT/PPTX/ODT/ODS/ODP/RTF.
-Source: "{#LibreOfficeUrl}"; DestDir: "{tmp}"; DestName: "LibreOffice_26.8.0_Win_x86-64.msi"; ExternalSize: 375_000_000; Hash: "{#LibreOfficeHash}"; Flags: external download ignoreversion; Check: NeedLibreOffice
+Source: "{#LibreOfficeUrl}"; DestDir: "{tmp}"; DestName: "LibreOffice_26.8.3_Win_x86-64.msi"; ExternalSize: 376_311_808; Hash: "{#LibreOfficeHash}"; Flags: external download ignoreversion; Check: NeedLibreOffice
 
 ; Aplicativo propriamente dito. Ghostscript.NativeAssets vem junto do publish; ImageMagick/FFmpeg são externos.
 Source: "{#PublishDir}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
@@ -89,7 +90,7 @@ Name: "{autodesktop}\{#AppName}"; Filename: "{app}\{#AppExeName}"; WorkingDir: "
 Filename: "{tmp}\VC_redist.x64.exe"; Parameters: "/install /quiet /norestart"; StatusMsg: "Instalando Microsoft Visual C++ Runtime..."; Flags: waituntilterminated runhidden; Check: NeedVCRuntime; AfterInstall: VerifyVCRuntime
 
 ; Suite Office usada somente como mecanismo headless. O usuário não precisa interagir com o MSI.
-Filename: "{sys}\msiexec.exe"; Parameters: "/i ""{tmp}\LibreOffice_26.8.0_Win_x86-64.msi"" /qn /norestart REGISTER_NO_MSO_TYPES=1 CREATEDESKTOPLINK=0 ISCHECKFORPRODUCTUPDATES=0 RebootYesNo=No"; StatusMsg: "Instalando suporte a Word, Excel e PowerPoint..."; Flags: waituntilterminated runhidden; Check: NeedLibreOffice; AfterInstall: VerifyLibreOffice
+Filename: "{sys}\msiexec.exe"; Parameters: "/i ""{tmp}\LibreOffice_26.8.3_Win_x86-64.msi"" /qn /norestart REGISTER_NO_MSO_TYPES=1 CREATEDESKTOPLINK=0 ISCHECKFORPRODUCTUPDATES=0 RebootYesNo=No"; StatusMsg: "Instalando suporte a Word, Excel e PowerPoint..."; Flags: waituntilterminated runhidden; Check: NeedLibreOffice; AfterInstall: VerifyLibreOffice
 
 ; Corrige instalações antigas que ocultavam a pasta inteira. Em seguida oculta só o lixo técnico na raiz.
 Filename: "{cmd}"; Parameters: "/C attrib -h ""{app}\*"" /S /D >nul 2>&1 & exit /b 0"; Flags: runhidden waituntilterminated
